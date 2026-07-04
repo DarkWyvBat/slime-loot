@@ -4,9 +4,9 @@ import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.MinMaxBounds;
-import net.minecraft.advancements.criterion.SlimePredicate;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.predicates.entity.CubeMobPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
@@ -61,8 +61,7 @@ public class SlimeLootDataGenerator implements DataGeneratorEntrypoint {
                                                         .add(LootItem.lootTableItem(Items.APPLE).setWeight(10))
                                                         .add(LootItem.lootTableItem(Items.DANDELION).setWeight(10))
                                                         .add(LootItem.lootTableItem(Items.OXEYE_DAISY).setWeight(10))
-                                                        .add(LootItem.lootTableItem(Items.EGG).setWeight(10))
-                                                        .add(LootItem.lootTableItem(Items.BROWN_EGG).setWeight(10))
+                                                        .add(TagEntry.expandTag(ItemTags.EGGS).setWeight(10))
                                                         .add(LootItem.lootTableItem(Items.HONEYCOMB).setWeight(10))
                                                         .add(LootItem.lootTableItem(Items.FLINT).setWeight(10))
                                                         .add(LootItem.lootTableItem(Items.GLOW_BERRIES).setWeight(5))
@@ -70,6 +69,11 @@ public class SlimeLootDataGenerator implements DataGeneratorEntrypoint {
                                                         .add(LootItem.lootTableItem(Items.BROWN_MUSHROOM).setWeight(5))
                                                         .add(LootItem.lootTableItem(Items.LEATHER_BOOTS).setWeight(5).apply(damage))
                                                         .add(LootItem.lootTableItem(Items.STONE_SWORD).setWeight(5).apply(damage))
+                                                        .add(LootItem.lootTableItem(Items.WOODEN_SWORD).setWeight(5).apply(damage))
+                                                        .add(LootItem.lootTableItem(Items.WOODEN_SPEAR).setWeight(4).apply(damage))
+                                                        .add(LootItem.lootTableItem(Items.STONE_SPEAR).setWeight(4).apply(damage))
+                                                        .add(LootItem.lootTableItem(Items.COPPER_SPEAR).setWeight(4).apply(damage))
+                                                        .add(LootItem.lootTableItem(Items.IRON_SPEAR).setWeight(4).apply(damage))
                                                         .add(LootItem.lootTableItem(Items.IRON_ORE).setWeight(5))
                                                         .add(LootItem.lootTableItem(Items.RAW_IRON).setWeight(5))
                                                         .add(LootItem.lootTableItem(Items.RAW_GOLD).setWeight(5))
@@ -163,6 +167,13 @@ public class SlimeLootDataGenerator implements DataGeneratorEntrypoint {
                                                                         .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.MAP).when(LootItemRandomChanceCondition.randomChance(0.2F))))
                                                                         .build()
                                                         ))
+                                                        .add(NestedLootTable.inlineLootTable(
+                                                                LootTable.lootTable()
+                                                                        .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.SADDLE)))
+                                                                        .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.IRON_HORSE_ARMOR)))
+                                                                        .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.IRON_SPEAR).apply(damage)))
+                                                                        .build()
+                                                        ))
                                         )
                         );
                         output.accept(
@@ -192,21 +203,21 @@ public class SlimeLootDataGenerator implements DataGeneratorEntrypoint {
                                         .withPool(
                                                 LootPool.lootPool()
                                                         .when(LootItemRandomChanceCondition.randomChance(0.1F))
-                                                        .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().subPredicate(SlimePredicate.sized(MinMaxBounds.Ints.atMost(1)))))
+                                                        .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().cubeMob(CubeMobPredicate.sized(MinMaxBounds.Ints.atMost(1)))))
                                                         .setRolls(UniformGenerator.between(1.0F, 2.0F))
                                                         .add(NestedLootTable.lootTableReference(SlimeLoot.SMALL_SLIME_LOOT))
                                         )
                                         .withPool(
                                                 LootPool.lootPool()
                                                         .when(LootItemRandomChanceCondition.randomChance(0.2F))
-                                                        .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().subPredicate(SlimePredicate.sized(MinMaxBounds.Ints.between(2, 3)))))
+                                                        .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().cubeMob(CubeMobPredicate.sized(MinMaxBounds.Ints.between(2, 3)))))
                                                         .setRolls(UniformGenerator.between(1.0F, 3.0F))
                                                         .add(NestedLootTable.lootTableReference(SlimeLoot.GENERIC_LOOT))
                                         )
                                         .withPool(
                                                 LootPool.lootPool()
                                                         .when(LootItemRandomChanceCondition.randomChance(0.3F))
-                                                        .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().subPredicate(SlimePredicate.sized(MinMaxBounds.Ints.atLeast(4)))))
+                                                        .when(LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().cubeMob(CubeMobPredicate.sized(MinMaxBounds.Ints.atLeast(4)))))
                                                         .add(NestedLootTable.inlineLootTable(LootTable.lootTable()
                                                                         .withPool(LootPool.lootPool().setRolls(UniformGenerator.between(1.0F, 5.0F)).add(NestedLootTable.lootTableReference(SlimeLoot.GENERIC_LOOT))).build())
                                                                 .setWeight(4))

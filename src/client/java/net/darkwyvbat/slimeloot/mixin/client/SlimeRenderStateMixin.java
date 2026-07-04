@@ -11,7 +11,6 @@ import java.util.List;
 
 @Mixin(SlimeRenderState.class)
 public class SlimeRenderStateMixin implements SlimeRenderStateExtension {
-
     @Unique
     private List<ItemStackRenderState> slimeloot_itemStates;
     @Unique

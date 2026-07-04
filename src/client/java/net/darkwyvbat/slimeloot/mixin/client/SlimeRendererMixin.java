@@ -4,13 +4,13 @@ import net.darkwyvbat.slimeloot.SlimeItemsHolder;
 import net.darkwyvbat.slimeloot.SlimeItemsLayer;
 import net.darkwyvbat.slimeloot.SlimeRenderStateExtension;
 import net.minecraft.client.model.monster.slime.SlimeModel;
+import net.minecraft.client.renderer.entity.AbstractCubeMobRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.SlimeRenderer;
 import net.minecraft.client.renderer.entity.state.SlimeRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,14 +22,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 
 @Mixin(SlimeRenderer.class)
-public abstract class SlimeRendererMixin extends MobRenderer<Slime, SlimeRenderState, SlimeModel> {
-
-    protected SlimeRendererMixin(EntityRendererProvider.Context context, SlimeModel model, float shadow) {
-        super(context, model, shadow);
-    }
-
+public abstract class SlimeRendererMixin extends AbstractCubeMobRenderer<Slime, SlimeRenderState, SlimeModel> {
     @Unique
     private ItemModelResolver slimeloot_itemModelResolver;
+
+    protected SlimeRendererMixin(EntityRendererProvider.Context context, SlimeModel model) {
+        super(context, model);
+    }
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void onInit(EntityRendererProvider.Context context, CallbackInfo ci) {
@@ -37,8 +36,9 @@ public abstract class SlimeRendererMixin extends MobRenderer<Slime, SlimeRenderS
         addLayer(new SlimeItemsLayer(this));
     }
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/monster/Slime;Lnet/minecraft/client/renderer/entity/state/SlimeRenderState;F)V", at = @At("TAIL"))
-    private void slimeloot_extractRenderState(Slime entity, SlimeRenderState state, float partialTicks, CallbackInfo ci) {
+    @Override
+    public void extractRenderState(Slime entity, SlimeRenderState state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
         if (entity instanceof SlimeItemsHolder itemsHolder && state instanceof SlimeRenderStateExtension extension) {
             extension.slimeloot_setItemSeed(entity.getUUID().getLeastSignificantBits());
             List<ItemStack> items = itemsHolder.slimeloot_getItems();

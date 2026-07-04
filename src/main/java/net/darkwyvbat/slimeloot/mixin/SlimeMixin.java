@@ -1,7 +1,5 @@
 package net.darkwyvbat.slimeloot.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.darkwyvbat.slimeloot.SlimeItemsHolder;
 import net.darkwyvbat.slimeloot.SlimeLoot;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -10,7 +8,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
+import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -19,40 +18,42 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(Slime.class)
-public abstract class SlimeMixin extends Mob implements SlimeItemsHolder {
-
+public abstract class SlimeMixin extends AbstractCubeMob implements SlimeItemsHolder {
     @Unique
     private static final EntityDataAccessor<List<ItemStack>> DATA_ITEMS = SynchedEntityData.defineId(Slime.class, SlimeLoot.SLIME_ITEMS_LIST);
 
-    protected SlimeMixin(EntityType<? extends Mob> type, Level level) {
+    protected SlimeMixin(EntityType<? extends AbstractCubeMob> type, Level level) {
         super(type, level);
     }
 
-    @Inject(method = "defineSynchedData", at = @At("TAIL"))
-    private void slimeloot_defineSynchedData(SynchedEntityData.Builder entityData, CallbackInfo ci) {
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
         entityData.define(DATA_ITEMS, List.of());
     }
 
-    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-    private void slimeloot_addAdditionalSaveData(ValueOutput output, CallbackInfo ci) {
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
         List<ItemStack> items = slimeloot_getItems();
         if (items != null && !items.isEmpty())
             output.store("slime_items", ItemStack.CODEC.listOf(), items);
     }
 
-    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-    private void slimeloot_readAdditionalSaveData(ValueInput input, CallbackInfo ci) {
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
         input.read("slime_items", ItemStack.CODEC.listOf()).ifPresent(l -> slimeloot_setItems(new ArrayList<>(l)));
     }
 
@@ -89,7 +90,7 @@ public abstract class SlimeMixin extends Mob implements SlimeItemsHolder {
         List<ItemStack> savedItems = new ArrayList<>();
         for (ItemStack itemStack : slimeloot_getItems()) {
             if (!itemStack.isEmpty()) {
-                int size = ((Slime) (Object) this).getSize();
+                int size = getSize();
                 if (getRandom().nextFloat() < (size < 2 ? 1.0F : 0.4F / size))
                     spawnAtLocation(level, itemStack);
                 else
@@ -99,31 +100,26 @@ public abstract class SlimeMixin extends Mob implements SlimeItemsHolder {
         slimeloot_setItems(savedItems);
     }
 
-    @WrapOperation(method = "remove", at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/monster/Slime;" +
-                    "convertTo(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/ConversionParams;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/ConversionParams$AfterConversion;)" +
-                    "Lnet/minecraft/world/entity/Mob;"
-    ))
-    private Mob slimeloot_remove(Slime slime, EntityType<?> type, ConversionParams params, EntitySpawnReason reason, ConversionParams.AfterConversion<?> afterConversion, Operation<Mob> mob) {
-        Mob child = mob.call(slime, type, params, reason, afterConversion);
+    @Override
+    public @Nullable <T extends Mob> T convertTo(EntityType<T> entityType, ConversionParams params, EntitySpawnReason spawnReason, ConversionParams.AfterConversion<T> afterConversion) {
+        T child = super.convertTo(entityType, params, spawnReason, afterConversion);
         if (child instanceof SlimeItemsHolder itemsHolder) {
             List<ItemStack> savedItems = new ArrayList<>();
             for (ItemStack itemStack : slimeloot_getItems())
                 if (!itemStack.isEmpty()) {
-                    if (slime.getRandom().nextFloat() < 0.5F)
+                    if (getRandom().nextFloat() < 0.5F)
                         itemsHolder.slimeloot_addItem(itemStack);
                     else
                         savedItems.add(itemStack);
                 }
-//            savedItems.forEach(System.out::println);
             slimeloot_setItems(savedItems);
         }
         return child;
     }
 
-    @Inject(method = "remove", at = @At("TAIL"))
-    private void slimeloot_remove(RemovalReason reason, CallbackInfo ci) {
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
         if (level() instanceof ServerLevel serverLevel && reason == RemovalReason.KILLED) {
             for (ItemStack itemStack : slimeloot_getItems())
                 if (!itemStack.isEmpty()) spawnAtLocation(serverLevel, itemStack);
