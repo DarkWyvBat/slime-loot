@@ -75,7 +75,13 @@ public abstract class SlimeMixin extends AbstractCubeMob implements SlimeItemsHo
     }
 
     @Inject(method = "finalizeSpawn", at = @At("TAIL"))
-    private void slimeloot_finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, SpawnGroupData groupData, CallbackInfoReturnable<SpawnGroupData> cir) {
+    private void slimeloot_finalizeSpawn(
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            EntitySpawnReason spawnReason,
+            SpawnGroupData groupData,
+            CallbackInfoReturnable<SpawnGroupData> cir
+    ) {
         slimeloot_setItems(level.getServer().reloadableRegistries().getLootTable(SlimeLoot.SLIME_LOOT).getRandomItems(
                 new LootParams.Builder((ServerLevel) level)
                         .withParameter(LootContextParams.THIS_ENTITY, this)
@@ -101,7 +107,12 @@ public abstract class SlimeMixin extends AbstractCubeMob implements SlimeItemsHo
     }
 
     @Override
-    public @Nullable <T extends Mob> T convertTo(EntityType<T> entityType, ConversionParams params, EntitySpawnReason spawnReason, ConversionParams.AfterConversion<T> afterConversion) {
+    public @Nullable <T extends Mob> T convertTo(
+            EntityType<T> entityType,
+            ConversionParams params,
+            EntitySpawnReason spawnReason,
+            ConversionParams.AfterConversion<T> afterConversion
+    ) {
         T child = super.convertTo(entityType, params, spawnReason, afterConversion);
         if (child instanceof SlimeItemsHolder itemsHolder) {
             List<ItemStack> savedItems = new ArrayList<>();

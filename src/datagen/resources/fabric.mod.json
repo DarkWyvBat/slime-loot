@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "slime-loot-datagen",
-  "version": "${version}",
+  "version": "1.0.0",
   "name": "Slime Loot Datagen",
   "environment": "*",
   "entrypoints": {

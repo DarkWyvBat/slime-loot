@@ -84,10 +84,10 @@ public class SlimeItemsLayer extends RenderLayer<SlimeRenderState, SlimeModel> {
             }
             poseStack.pushPose();
             poseStack.translate(px, 1.25F + py, pz);
-            poseStack.mulPose(new Quaternionf().rotationTo(0, 0, 1, nx, ny, nz));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(random.nextFloat() * 360F));
-            poseStack.mulPose(Axis.XP.rotationDegrees((random.nextFloat() - 0.5F) * 30F));
-            poseStack.mulPose(Axis.YP.rotationDegrees((random.nextFloat() - 0.5F) * 30F));
+            poseStack.rotate(new Quaternionf().rotationTo(0, 0, 1, nx, ny, nz));
+            poseStack.rotateDegrees(Axis.ZP, random.nextFloat() * 360F);
+            poseStack.rotateDegrees(Axis.XP, (random.nextFloat() - 0.5F) * 30F);
+            poseStack.rotateDegrees(Axis.YP, (random.nextFloat() - 0.5F) * 30F);
             poseStack.scale(scale, scale, scale);
             itemState.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();

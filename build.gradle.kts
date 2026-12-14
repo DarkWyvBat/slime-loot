@@ -3,7 +3,7 @@ plugins {
     `maven-publish`
 }
 
-version = providers.gradleProperty("mod_version").get()
+version = "$version+${property("minecraft_version")}"
 group = providers.gradleProperty("maven_group").get()
 
 base {
